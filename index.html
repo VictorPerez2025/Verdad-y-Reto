@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Verdad o Reto Cristiano - Ruleta</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(to bottom, #dff0ff, #ffffff);
+    padding: 20px;
+    color: #333;
+  }
+  h1 { color: #1e3c72; }
+  input { padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin:5px; }
+  button {
+    padding: 10px 20px; margin: 10px; border: none; border-radius: 12px;
+    cursor: pointer; font-size: 16px; color: white; transition: transform 0.2s;
+  }
+  button:hover { transform: scale(1.1); }
+  .add { background-color: #28a745; }
+  .play { background-color: #0073e6; }
+  canvas { border: 2px solid #333; margin-top: 20px; background-color: #fff; }
+  #resultado { margin-top: 20px; font-size: 22px; font-weight: bold; color: #1e3c72; min-height: 60px; white-space: pre-line; }
+</style>
+</head>
+<body>
+
+<h1>🙏 Verdad o Reto Cristiano ✝️</h1>
+
+<div>
+  <input type="text" id="nombreJugador" placeholder="Escribe nombre del jugador">
+  <button class="add" onclick="agregarJugador()">Agregar Jugador</button>
+</div>
+
+<div id="jugadores"></div>
+
+<canvas id="ruleta" width="400" height="400"></canvas><br>
+<button class="play" onclick="girarRuleta()">🎯 Girar Ruleta</button>
+
+<div id="resultado"></div>
+
+<script>
+// --- Datos ---
+let jugadores = [];
+const verdades = [
+    "¿Cuál es tu versículo favorito de la Biblia y por qué?",
+  "¿En qué momento sentiste más cerca a Dios?",
+  "¿Qué enseñanza cristiana te cuesta más seguir?",
+  "¿Quién ha sido un ejemplo de fe en tu vida?",
+  "¿Qué oración recuerdas que Dios contestó?",
+  "¿Alguna vez te dio pena hablar de Jesús? ¿Por qué?",
+  "¿Qué pasaje de la Biblia lees cuando estás triste?",
+  "¿Cuál es tu himno o alabanza favorita?",
+  "¿Alguna vez has perdonado algo muy difícil?",
+  "¿Qué significa para ti la cruz de Cristo?",
+  "¿Qué piensas cuando escuchas la palabra salvación?",
+  "¿Qué personaje bíblico admiras más?",
+  "¿Cuál fue el último sermón que te impactó?",
+  "¿Alguna vez has sentido miedo de tu futuro espiritual?",
+  "¿Qué oración haces más seguido?",
+  "¿Qué bendición reciente recibiste?",
+  "¿Qué parte del servicio en la iglesia disfrutas más?",
+  "¿Qué libro de la Biblia te resulta más difícil?",
+  "¿Qué promesa bíblica recuerdas en momentos difíciles?",
+  "¿Qué milagro bíblico te sorprende más?",
+  "¿Qué persona cristiana te inspira?",
+  "¿Has compartido tu fe con un amigo? ¿Cómo?",
+  "¿Qué sientes al cantar alabanzas?",
+  "¿Cuál es tu mayor sueño espiritual?",
+  "¿Qué enseñanza de Jesús practicas más?",
+  "¿Qué enseñanza de Jesús practicas menos?",
+  "¿Has sentido la respuesta de Dios en un no?",
+  "¿Qué significa para ti orar?",
+  "¿Qué piensas del perdón según la Biblia?",
+  "¿A quién le debes pedir perdón?",
+  "¿Qué libro bíblico quisieras estudiar más?",
+  "¿Qué personaje bíblico se parece más a ti?",
+  "¿Qué enseñanza de Proverbios recuerdas?",
+  "¿Qué enseñanza de los Salmos te anima?",
+  "¿Cuál fue tu primera Biblia?",
+  "¿Qué significa ser cristiano para ti?",
+  "¿Has sentido que tu fe se debilita?",
+  "¿Cómo fortaleces tu fe?",
+  "¿Qué don espiritual crees que Dios te ha dado?",
+  "¿Qué piensas del amor de Dios?",
+  "¿Qué enseñanza de Pablo admiras?",
+  "¿Qué parábola de Jesús es tu favorita?",
+  "¿Qué te motiva a ir a la iglesia?",
+  "¿Qué oración nunca olvidas?",
+  "¿Has sentido miedo de compartir tu fe?",
+  "¿Qué promesa bíblica quisieras grabar en tu corazón?",
+  "¿Qué significa para ti Juan 3:16?",
+  "¿Cómo fue tu primera experiencia en un retiro o campamento cristiano?",
+  "¿Qué significa la palabra fe para ti?",
+  "¿Cómo oras cuando estás en problemas?",
+  "¿Has visto un milagro?",
+  "¿Qué enseñanza de la Biblia cambió tu vida?",
+  "¿Qué historia bíblica te hace llorar?",
+  "¿Qué historia bíblica te hace sonreír?",
+  "¿Qué consejo cristiano darías a un niño?",
+  "¿Qué tentación te cuesta más vencer?",
+  "¿Has sentido la paz de Dios en medio de un problema?",
+  "¿Qué significa orar sin cesar?",
+  "¿Qué piensas de la vida eterna?",
+  "¿Qué versículo repites más seguido?",
+  "¿Qué enseñanza cristiana practicas todos los días?",
+  "¿Has visto a Dios obrar en otra persona?",
+  "¿Cómo explicas quién es Jesús a alguien?",
+  "¿Qué significa ser luz del mundo?",
+  "¿Qué significa ser sal de la tierra?",
+  "¿Has sentido que Dios te habló a través de alguien?",
+  "¿Qué historia de Jesús te impresiona más?",
+  "¿Qué enseñanza de los profetas recuerdas?",
+  "¿Cómo fortaleces tu relación con Dios?",
+  "¿Qué enseñanza de la iglesia atesoras más?",
+  "¿Qué oración nunca olvidarás?",
+  "¿Qué significa para ti el Espíritu Santo?",
+  "¿Qué enseñanza de la Biblia te gustaría enseñar?",
+  "¿Cuál fue tu primera experiencia evangelizando?",
+  "¿Qué historia de los Hechos de los Apóstoles te motiva?",
+  "¿Qué enseñanza del Sermón del Monte recuerdas?",
+  "¿Qué palabra cristiana es tu favorita?",
+  "¿Cómo demuestras amor cristiano?",
+  "¿Qué enseñanza cristiana te dio tu familia?",
+  "¿Qué significa para ti el bautismo?",
+  "¿Cómo ayudas a otros con tu fe?",
+  "¿Qué enseñanza de Jesús te desafía?",
+  "¿Qué enseñanza de Jesús aplicas en tu vida diaria?",
+  "¿Has visto la mano de Dios en tu salud?",
+  "¿Qué significa para ti confiar en Dios?",
+  "¿Qué enseñanza de los evangelios es tu favorita?",
+  "¿Qué piensas del perdón de Dios?",
+  "¿Qué piensas de la gracia de Dios?",
+  "¿Cómo explicarías el amor de Dios a un niño?",
+  "¿Qué piensas de la oración del Padre Nuestro?",
+  "¿Qué piensas de los 10 mandamientos?",
+  "¿Qué enseñanza cristiana aplicas en tu trabajo o escuela?",
+  "¿Qué enseñanza cristiana aplicas con tus amigos?",
+  "¿Qué enseñanza cristiana aplicas con tu familia?",
+  "¿Has sentido que Dios te protegió en un peligro?",
+  "¿Qué historia bíblica te gustaría representar?",
+  "¿Qué enseñanza de la iglesia te inspira a servir?",
+  "¿Cómo oras antes de dormir?",
+  "¿Cómo oras al despertar?",
+  "¿Qué significa vivir en santidad para ti?",
+  "¿Qué significa caminar con Dios cada día?"
+];
+const retos = [
+     "Recita un versículo bíblico de memoria.",
+  "Ora por el jugador de tu izquierda.",
+  "Canta 10 segundos de una alabanza cristiana.",
+  "Cuenta una bendición reciente.",
+  "Da gracias a Dios por 3 cosas en voz alta.",
+  "Lee un Salmo corto en voz alta.",
+  "Abraza al jugador de tu derecha y bendícelo.",
+  "Menciona un personaje bíblico y una enseñanza suya.",
+  "Di un consejo cristiano para animar a alguien.",
+  "Recita los 10 mandamientos que recuerdes.",
+  "Cuenta un testimonio de fe.",
+  "Cita un versículo sobre el amor.",
+  "Haz una oración corta de gratitud.",
+  "Recuerda una enseñanza de Jesús y compártela.",
+  "Di un versículo que empiece con 'El Señor es…'",
+  "Canta el coro de un himno conocido.",
+  "Cuenta una historia bíblica en 30 segundos.",
+  "Dile algo positivo a cada jugador.",
+  "Recuerda un milagro de Jesús y cuéntalo.",
+  "Lee Juan 3:16 en voz alta.",
+  "Ora por tu familia en voz alta.",
+  "Haz una mímica de un personaje bíblico.",
+  "Recita el Salmo 23 si lo sabes.",
+  "Di el fruto del Espíritu que más practicas.",
+  "Ora por el jugador que tenga menos puntos.",
+  "Da gracias a Dios por la creación.",
+  "Recuerda una parábola de Jesús y compártela.",
+  "Di 5 nombres de personajes bíblicos en 10 segundos.",
+  "Canta un pedazo de tu alabanza favorita.",
+  "Di un consejo cristiano para la juventud.",
+  "Haz una lista rápida de 5 libros de la Biblia.",
+  "Recita la primera parte del Padre Nuestro.",
+  "Haz un gesto de amor cristiano hacia alguien.",
+  "Comparte un versículo de Proverbios que recuerdes.",
+  "Haz una oración de intercesión por un amigo.",
+  "Da gracias a Dios por los alimentos aunque no haya.",
+  "Recuerda y di una promesa bíblica.",
+  "Haz un dibujo rápido de una cruz en el aire.",
+  "Cuenta en 20 segundos la creación.",
+  "Di un versículo de los Salmos.",
+  "Haz una oración corta de fe.",
+  "Recuerda un mandamiento y explícalo.",
+  "Cuenta una vez que oraste y viste respuesta.",
+  "Recita un versículo sobre la fe.",
+  "Haz un acto de generosidad simbólico ahora.",
+  "Bendice en voz alta a todos los presentes.",
+  "Menciona un milagro del Antiguo Testamento.",
+  "Imita cómo caminaría Moisés abriendo el mar.",
+  "Da gracias por la iglesia.",
+  "Ora por alguien que esté pasando pruebas.",
+  "Di en voz alta un deseo espiritual.",
+  "Recita un versículo sobre el perdón.",
+  "Haz un canto de alegría a Dios.",
+  "Cuenta un pasaje bíblico en tus palabras.",
+  "Ora por los enfermos.",
+  "Lee Romanos 8:28 si lo recuerdas.",
+  "Haz un gesto como si tocaras un instrumento en alabanza.",
+  "Cuenta una victoria espiritual personal.",
+  "Recuerda una oración bíblica famosa.",
+  "Cita un versículo sobre la paz.",
+  "Imita a un predicador predicando 15 segundos.",
+  "Recita el fruto del Espíritu (Gálatas 5:22-23).",
+  "Da gracias a Dios por la vida.",
+  "Recita un versículo de los evangelios.",
+  "Canta 'Cristo me ama' o similar.",
+  "Recita un versículo sobre la oración.",
+  "Cuenta una historia de fe personal.",
+  "Haz una oración por los niños del mundo.",
+  "Recuerda un proverbio bíblico y dilo.",
+  "Lee mentalmente y comparte un versículo que recuerdes.",
+  "Recita un versículo sobre la esperanza.",
+  "Cuenta una parábola en 20 segundos.",
+  "Haz un gesto de alegría cristiana.",
+  "Recita un versículo sobre la obediencia.",
+  "Ora por el país donde vives.",
+  "Recuerda un profeta bíblico y dilo.",
+  "Haz un gesto como si tocaras un shofar.",
+  "Recita un versículo sobre el amor al prójimo.",
+  "Recita la bienaventuranza que recuerdes.",
+  "Recuerda un milagro de Eliseo y compártelo.",
+  "Ora por la unidad de la iglesia.",
+  "Haz un aplauso fuerte en señal de alegría.",
+  "Recita un versículo sobre la salvación.",
+  "Cuenta cómo fue tu primera Biblia.",
+  "Recita un versículo sobre la gracia.",
+  "Haz un gesto de adoración con las manos.",
+  "Cita un versículo de Juan.",
+  "Recita un versículo sobre la bondad.",
+  "Di en voz alta: ¡Jesús vive!",
+  "Haz un reto de sonreír a todos 10 segundos.",
+  "Recita un versículo sobre la verdad.",
+  "Haz un reto de bendecir a tu derecha e izquierda.",
+  "Recita un versículo sobre la justicia.",
+  "Haz un reto de orar 15 segundos en silencio.",
+  "Recita un versículo sobre la misericordia.",
+  "Haz un reto de levantar las manos y dar gracias.",
+  "Recita un versículo sobre la obediencia a Dios.",
+  "Haz un reto de cantar fuerte ¡Aleluya!",
+  "Recita un versículo sobre la humildad."
+];
+
+// Colores aleatorios
+function generarColorAleatorio() {
+  return `hsl(${Math.floor(Math.random()*360)}, 70%, 70%)`;
+}
+
+function agregarJugador() {
+  const nombre = document.getElementById("nombreJugador").value.trim();
+  if(nombre !== "") {
+    jugadores.push({nombre: nombre, color: generarColorAleatorio()});
+    document.getElementById("nombreJugador").value = "";
+    mostrarJugadores();
+    dibujarRuleta();
+  }
+}
+
+function mostrarJugadores() {
+  const lista = jugadores.map(j=>j.nombre);
+  document.getElementById("jugadores").innerHTML = "Jugadores: " + lista.join(", ");
+}
+
+// --- Ruleta ---
+const canvas = document.getElementById("ruleta");
+const ctx = canvas.getContext("2d");
+let girando = false;
+
+function dibujarRuleta(rot=0){
+  const sectores = jugadores.length || 1;
+  const angulo = 2*Math.PI/sectores;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let i=0;i<sectores;i++){
+    ctx.beginPath();
+    ctx.moveTo(200,200);
+    ctx.arc(200,200,180,i*angulo,(i+1)*angulo);
+    ctx.fillStyle = jugadores[i] ? jugadores[i].color : "#ccc";
+    ctx.fill();
+    ctx.stroke();
+
+    // Texto siempre legible
+    ctx.save();
+    ctx.translate(200,200);
+    ctx.rotate(i*angulo + angulo/2 + rot);
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillStyle="#333";
+    ctx.font="16px Arial";
+    ctx.fillText(jugadores[i] ? jugadores[i].nombre : "Jugador", 100,0);
+    ctx.restore();
+  }
+
+  // Flecha fija apuntando hacia abajo
+  ctx.beginPath();
+  ctx.moveTo(200, 380);
+  ctx.lineTo(190, 360);
+  ctx.lineTo(210, 360);
+  ctx.closePath();
+  ctx.fillStyle = "#e74c3c";
+  ctx.fill();
+}
+
+dibujarRuleta();
+
+function girarRuleta() {
+  if(jugadores.length === 0){ alert("Agrega jugadores primero"); return; }
+  if(girando) return;
+  girando = true;
+
+  let giros = Math.random()*360 + 720; // ángulo final en grados
+  let duracion = 4000;
+  let inicio = null;
+
+  function anim(timestamp){
+    if(!inicio) inicio = timestamp;
+    let progreso = timestamp - inicio;
+    let rot = (giros * (1 - progreso/duracion)) * Math.PI/180;
+    dibujarRuleta(rot);
+    if(progreso < duracion) requestAnimationFrame(anim);
+    else {
+      girando = false;
+      const sectores = jugadores.length;
+      const rotFinal = giros % 360;
+      let indice = Math.floor((rotFinal/360)*sectores);
+      indice = sectores - 1 - indice; // ajustar por la flecha apuntando abajo
+      if(indice<0) indice+=sectores;
+      const jugador = jugadores[indice];
+      const tipo = Math.random()<0.5 ? "Verdad" : "Reto";
+      let mensaje = `👉 Turno de: ${jugador.nombre}\nTipo: ${tipo}\n`;
+      if(tipo==="Verdad") mensaje += "🙋 "+verdades[Math.floor(Math.random()*verdades.length)];
+      else mensaje += "🔥 "+retos[Math.floor(Math.random()*retos.length)];
+      document.getElementById("resultado").textContent = mensaje;
+    }
+  }
+
+  requestAnimationFrame(anim);
+}
+</script>
+</body>
+</html>
+
